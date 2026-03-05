@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra Tương Tác</title>
+    <style>
+        /* CSS Cơ bản và Bố cục */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 15px;
+            background-color: #f4f6f9;
+            box-sizing: border-box;
+        }
+
+        /* I.A. Dòng 1: Tiêu đề 3D */
+        .header-title {
+            text-align: center;
+            background-color: #28a745; /* Nền xanh lá */
+            color: #ffff00; /* Chữ màu vàng */
+            font-size: 22px;
+            font-weight: bold;
+            padding: 15px;
+            margin-bottom: 5px;
+            border: 4px solid #1e7e34; /* Khung bo viền */
+            border-radius: 12px;
+            /* Hiệu ứng nổi 3D rõ ràng */
+            box-shadow: 0px 6px 0px #145523, 0px 10px 15px rgba(0,0,0,0.4), inset 0px 3px 5px rgba(255,255,255,0.4);
+            text-transform: uppercase;
+        }
+
+        /* I.A. Dòng 2: Tên người tạo */
+        .author-name {
+            text-align: center;
+            color: #ff8c00; /* Màu cam */
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        /* I.B. Dòng 3: Bảng điều khiển trên */
+        .control-panel-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        input[type="text"] {
+            padding: 6px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .score-box {
+            width: 60px;
+            font-weight: bold;
+            color: red;
+            text-align: center;
+            background-color: #eee;
+        }
+
+        .timer {
+            font-size: 18px;
+            font-weight: bold;
+            color: #d9534f;
+            background: #ffeeba;
+            padding: 5px 15px;
+            border-radius: 5px;
+            border: 1px solid #ffdf7e;
+        }
+
+        /* Nút bấm chung */
+        button {
+            padding: 8px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+        }
+        button:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+        button:disabled {
+            background-color: #ccc !important;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-login { background-color: #17a2b8; }
+        .btn-start { background-color: #28a745; }
+        .btn-submit { background-color: #dc3545; }
+        .btn-retry { background-color: #ffc107; color: #333; }
+        .btn-answers { background-color: #6f42c1; }
+
+        /* I.B.2 Không gian hiện câu hỏi (có thanh cuộn) */
+        .quiz-container {
+            background: #fff;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            height: 50vh; /* Chiều cao cố định tạo thanh cuộn */
+            overflow-y: auto; /* Thanh cuộn dọc */
+            margin-bottom: 15px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+            
+            /* Ban đầu mờ và không bấm được cho đến khi nhấn Làm bài */
+            opacity: 0.5;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .quiz-container.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .question-block {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #eee;
+        }
+        .question-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+            line-height: 1.4;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-left: 10px;
+        }
+        .option-label {
+            cursor: pointer;
+            display: inline-flex;
+            align-items: flex-start;
+        }
+        .option-label input {
+            margin-top: 3px;
+            margin-right: 8px;
+        }
+        .short-answer-input {
+            width: 150px !important;
+            margin-left: 10px;
+            border: 1px solid #007bff !important;
+        }
+
+        /* I.B.3 Dòng cuối cùng */
+        .control-panel-bottom {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Highlight đáp án */
+        .correct-answer {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .wrong-answer {
+            color: #dc3545;
+            text-decoration: line-through;
+        }
+        .answer-text {
+            display: none;
+            margin-top: 5px;
+            font-size: 14px;
+            color: #dc3545;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dòng 1: Tiêu đề -->
+    <div class="header-title">
+        Bài Kiểm Tra Tương Tác – ÔN TẬP KIẾN THỨC CHƯƠNG KIM LOẠI – Lớp 12
+    </div>
+
+    <!-- Dòng 2: Tên -->
+    <div class="author-name">
+        Hồ Thị Duyên
+    </div>
+
+    <!-- Dòng 3: Điều khiển trên -->
+    <div class="control-panel-top">
+        <div class="input-group">
+            <input type="text" id="hoTen" placeholder="Họ và tên học sinh" required>
+            <input type="text" id="lop" placeholder="Lớp" style="width: 80px;" required>
+            <button class="btn-login" id="btnLogin" onclick="login()">Đăng nhập</button>
+            <button class="btn-start" id="btnStart" onclick="startQuiz()" disabled>Làm bài</button>
+        </div>
+        <div class="input-group">
+            <span>Điểm tổng:</span>
+            <input type="text" id="diemTong" class="score-box" readonly>
+        </div>
+        <div class="timer">
+            Đồng hồ điếm ngược: <span id="timeDisplay">900</span> giây
+        </div>
+    </div>
+
+    <!-- Không gian hiện câu hỏi có thanh cuộn -->
+    <div class="quiz-container" id="quizContainer">
+        <!-- Câu hỏi sẽ được render bằng JS vào đây -->
+    </div>
+
+    <!-- Dòng cuối cùng: Nút chức năng -->
+    <div class="control-panel-bottom">
+        <button class="btn-submit" id="btnSubmit" onclick="submitQuiz()" disabled>Nộp bài</button>
+        <button class="btn-retry" id="btnRetry" onclick="retryQuiz()" disabled>Làm lại bài</button>
+        <button class="btn-answers" id="btnAnswers" onclick="showAnswers()" disabled>Hiện đáp án</button>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ==========================================
+        // CẤU HÌNH GOOGLE SHEETS WEB APP URL
+        // ==========================================
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxoLoTruBBiH92nYHhbpi8S246igAX4pIMNQhBUMAkfODews40C5-9dtp-86wF6Z14heQ/exec";
+
+        // ==========================================
+        // DỮ LIỆU CÂU HỎI
+        // ==========================================
+        const questionsData = [
+            {
+                id: 1, type: "mcq", answer: "C",
+                text: "Câu 1. Kim loại nào sau đây dẫn điện tốt nhất?",
+                options: { A: "Au.", B: "Fe.", C: "Ag.", D: "Cu." }
+            },
+            {
+                id: 2, type: "mcq", answer: "D",
+                text: "Câu 2. Phát biểu nào sau đây là đúng?",
+                options: {
+                    A: "Tính chất lý học do electron tự do gây ra gồm: tính dẻo, ánh kim, độ dẫn điện, tính cứng.",
+                    B: "Trong nhóm IA tính kim loại tăng dần từ Cs đến Li.",
+                    C: "Ở điều kiện thường tất cả kim loại đều là chất rắn.",
+                    D: "Chromium là kim loại cứng nhất, Hg là kim loại có nhiệt độ nóng chảy thấp nhất."
+                }
+            },
+            {
+                id: 3, type: "mcq", answer: "A",
+                text: "Câu 3. Trong số các kim loại Al, Zn, Fe, Ag. Kim loại nào không tác dụng được với O<sub>2</sub> ở nhiệt độ thường",
+                options: { A: "Ag.", B: "Zn.", C: "Al.", D: "Fe." }
+            },
+            {
+                id: 4, type: "mcq", answer: "B",
+                text: "Câu 4. Fe có thể tan trong dung dịch chất nào sau đây?",
+                options: { A: "AlCl<sub>3</sub>.", B: "Fe<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>.", C: "FeCl<sub>2</sub>.", D: "MgCl<sub>2</sub>." }
+            },
+            {
+                id: 5, type: "mcq", answer: "B",
+                text: "Câu 5. Trong các chất sau: Al, Fe, Ag, Zn. Chất nào không tác dụng với dung dịch HCl loãng ở điều kiện thường?",
+                options: { A: "Zn.", B: "Ag.", C: "Fe.", D: "Al." }
+            },
+            {
+                id: 6, type: "mcq", answer: "A",
+                text: "Câu 6. Kim loại M phản ứng được với các dung dịch HCl, Cu(NO<sub>3</sub>)<sub>2</sub>, H<sub>2</sub>SO<sub>4</sub> (đặc, nguội). M là kim loại nào dưới đây?",
+                options: { A: "Mg.", B: "Ag.", C: "Cr.", D: "Fe." }
+            },
+            {
+                id: 7, type: "mcq", answer: "A",
+                text: "Câu 7. Hai kim loại nào sau đây có thể điều chế bằng phương pháp thủy luyện?",
+                options: { A: "Ag và Cu.", B: "Mg và Ba.", C: "Na và Cu.", D: "Ca và Fe." }
+            },
+            {
+                id: 8, type: "mcq", answer: "C",
+                text: "Câu 8. Nguyên liệu chính để điều chế kim loại Na trong công nghiệp là",
+                options: { A: "Na<sub>2</sub>CO<sub>3</sub>.", B: "NaOH.", C: "NaCl.", D: "NaNO<sub>3</sub>." }
+            },
+            {
+                id: 9, type: "mcq", answer: "C",
+                text: "Câu 9. Thép là vật liệu kim loại có thành phần chính là",
+                options: { A: "Al và Cu.", B: "Al và Fe.", C: "Fe và C.", D: "Fe và Cu." }
+            },
+            {
+                id: 10, type: "mcq", answer: "A",
+                text: "Câu 10. Thí nghiệm nào sau đây Fe chỉ bị ăn mòn hóa học?",
+                options: {
+                    A: "Đốt cháy dây sắt trong không khí khô.",
+                    B: "Cho hợp kim Fe – Cu vào dung dịch CuSO<sub>4</sub>.",
+                    C: "Để mẩu gang lâu ngày trong không khí ẩm.",
+                    D: "Cho Fe vào dung dịch AgNO<sub>3</sub>."
+                }
+            },
+            {
+                id: 11, type: "tf", answer: "Đúng",
+                text: "Câu 11. Kim loại càng kém hoạt động thì giá trị thế điện cực chuẩn của cặp oxi hoá - khử càng dương.",
+                options: { "Đúng": "Đúng", "Sai": "Sai" }
+            },
+            {
+                id: 12, type: "tf", answer: "Đúng",
+                text: "Câu 12. Dùng khí CO dư khử CuO nung nóng thu được kim loại Cu.",
+                options: { "Đúng": "Đúng", "Sai": "Sai" }
+            },
+            {
+                id: 13, type: "tf", answer: "Sai",
+                text: "Câu 13. Cho dãy các kim loại sau: Ag, Cu, Na, Ca, Mg. Có 2 kim loại được điều chế bằng cách điện phân nóng chảy hợp chất của chúng?",
+                options: { "Đúng": "Đúng", "Sai": "Sai" }
+            },
+            {
+                id: 14, type: "tf", answer: "Sai",
+                text: "Câu 14. Trong công nghiệp, Al được điều chế bằng cách nào sau đây dùng cacbon hoặc CO khử Al<sub>2</sub>O<sub>3</sub> ở nhiệt độ cao.",
+                options: { "Đúng": "Đúng", "Sai": "Sai" }
+            },
+            {
+                id: 15, type: "short", answer: "2",
+                text: "Câu 15. Kim loại X tác dung với H<sub>2</sub>SO<sub>4</sub> loãng cho khí H<sub>2</sub>. Măṭ khác, oxide của X bị CO khử thành kim loại ở nhiệt độ cao. Có bao nhiêu kim loại nào trong số các kim loại sau: K, Zn, Cu, Fe, Mg, Ag, Al phù hợp với X?",
+            },
+            {
+                id: 16, type: "short", answer: "2",
+                text: "Câu 16. Cho các kim loại sau: K, Ba, Cu và Ag. Có bao nhiêu kim loại điều chế được bằng phương pháp điện phân dung dịch muối của chúng với điện cực trơ?",
+            },
+            {
+                id: 17, type: "short", answer: "2",
+                text: "Câu 17. Cho các kim loại sau: K, Ba, Cu và Ag. Số kim loại có thể được điều chế bằng phương pháp điện phân dung dịch (với điện cực trơ) là bao nhiêu?",
+            },
+            {
+                id: 18, type: "short", answer: "3",
+                text: "Câu 18. Cho dãy các kim loại: Mg, Al, Cu, Fe, Ag lần lượt vào dung dịch HCl. Số kim loại phản ứng có khí thoát ra là?",
+            },
+            {
+                id: 19, type: "short", answer: "4",
+                text: "Câu 19. Cho một số phương pháp bảo vệ kim loại khỏi bị ăn mòn:<br>(1) Cách li kim loại với môi trường xung quanh.<br>(2) Dùng hợp kim chống gỉ.<br>(3) Dùng chất kìm hãm.<br>(4) Ngâm kim loại trong H<sub>2</sub>O.<br>(5) Dùng phương pháp điện hoá<br>Các phương pháp đúng là bao nhiêu?",
+            },
+            {
+                id: 20, type: "short", answer: "4,958",
+                text: "Câu 20. Cho 4,8 (g) Mg phản ứng với dung dịch H<sub>2</sub>SO<sub>4</sub> loãng, dư thu được bao nhiêu lít H<sub>2</sub> (đkc)?",
+            }
+        ];
+
+        // ==========================================
+        // TRẠNG THÁI ỨNG DỤNG
+        // ==========================================
+        let isLoggedIn = false;
+        let isStarted = false;
+        let timerInterval;
+        let timeLeft = 900;
+        let hasSubmitted = false;
+        let isAnswersRevealed = false;
+
+        // ==========================================
+        // KHỞI TẠO GIAO DIỆN CÂU HỎI
+        // ==========================================
+        function renderQuestions() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = ''; // Clear existing
+
+            questionsData.forEach((q) => {
+                let html = `<div class="question-block" id="qblock_${q.id}">
+                                <div class="question-title">${q.text}</div>`;
+                
+                if (q.type === 'mcq' || q.type === 'tf') {
+                    html += `<div class="options">`;
+                    for (const [key, value] of Object.entries(q.options)) {
+                        let labelTxt = q.type === 'mcq' ? `${key}. ${value}` : value;
+                        let valTxt = q.type === 'mcq' ? key : key;
+                        html += `
+                            <label class="option-label" id="label_${q.id}_${valTxt}">
+                                <input type="radio" name="q_${q.id}" value="${valTxt}">
+                                <span>${labelTxt}</span>
+                            </label>
+                        `;
+                    }
+                    html += `</div>`;
+                } else if (q.type === 'short') {
+                    html += `
+                        <div>
+                            <span>Đáp án của bạn: </span>
+                            <input type="text" class="short-answer-input" name="q_${q.id}" placeholder="Nhập số/kết quả...">
+                        </div>
+                    `;
+                }
+
+                html += `<div class="answer-text" id="ans_text_${q.id}">Đáp án đúng: ${q.answer}</div>`;
+                html += `</div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        // ==========================================
+        // LOGIC CÁC NÚT BẤM
+        // ==========================================
+        function login() {
+            const hoTen = document.getElementById('hoTen').value.trim();
+            const lop = document.getElementById('lop').value.trim();
+            
+            if (hoTen === "" || lop === "") {
+                alert("Vui lòng điền đủ ô Họ và tên và Lớp để đăng nhập!");
+                return;
+            }
+            
+            isLoggedIn = true;
+            document.getElementById('hoTen').readOnly = true;
+            document.getElementById('lop').readOnly = true;
+            document.getElementById('btnLogin').disabled = true;
+            document.getElementById('btnLogin').innerText = "Đã đăng nhập";
+            
+            document.getElementById('btnStart').disabled = false;
+            alert(`Chào ${hoTen} (Lớp ${lop}). Nhấn "Làm bài" để bắt đầu tính giờ.`);
+        }
+
+        function startQuiz() {
+            if (!isLoggedIn) return;
+            isStarted = true;
+            
+            // Kích hoạt khung câu hỏi
+            document.getElementById('quizContainer').classList.add('active');
+            
+            // Cập nhật nút
+            document.getElementById('btnStart').disabled = true;
+            document.getElementById('btnSubmit').disabled = false;
+            document.getElementById('btnRetry').disabled = false;
+            
+            // Khởi động đồng hồ
+            timeLeft = 900;
+            document.getElementById('timeDisplay').innerText = timeLeft;
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timeDisplay').innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Đã hết thời gian! Hệ thống sẽ tự động nộp bài.");
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        function submitQuiz() {
+            if (!isStarted || hasSubmitted) return;
+            
+            clearInterval(timerInterval);
+            hasSubmitted = true;
+            document.getElementById('btnSubmit').disabled = true;
+            document.getElementById('btnAnswers').disabled = false;
+            document.getElementById('quizContainer').classList.remove('active'); // Khóa làm bài
+
+            // Chấm điểm
+            let correctCount = 0;
+            const totalCount = questionsData.length;
+
+            questionsData.forEach(q => {
+                if (q.type === 'mcq' || q.type === 'tf') {
+                    const selected = document.querySelector(`input[name="q_${q.id}"]:checked`);
+                    if (selected && selected.value === q.answer) {
+                        correctCount++;
+                    }
+                } else if (q.type === 'short') {
+                    const inputVal = document.querySelector(`input[name="q_${q.id}"]`).value.trim().toLowerCase();
+                    // Loại bỏ khoảng trắng và chuyển về chữ thường để so sánh an toàn hơn, thay dấu phẩy thành chấm nếu cần
+                    const cleanedAns = q.answer.toString().toLowerCase();
+                    if (inputVal === cleanedAns) {
+                        correctCount++;
+                    }
+                }
+            });
+
+            // Tính điểm: (correctCount * 10) / totalCount, làm tròn 1 chữ số thập phân
+            let rawScore = (correctCount * 10) / totalCount;
+            let finalScore = Math.round(rawScore * 10) / 10;
+            
+            // Hiển thị điểm
+            document.getElementById('diemTong').value = finalScore;
+
+            // GỌI HÀM GỬI LÊN GOOGLE SHEETS
+            sendDataToSheet(finalScore, correctCount, totalCount);
+        }
+
+        function sendDataToSheet(diem, soDung, tongSoCau) {
+            const hoTen = document.getElementById('hoTen').value.trim();
+            const lop = document.getElementById('lop').value.trim();
+
+            const payload = {
+                hoTen: hoTen,
+                lop: lop,
+                diem: diem,
+                soDung: soDung,
+                tongSoCau: tongSoCau
+            };
+
+            // Bắt buộc dùng POST và mode 'no-cors' theo yêu cầu
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                alert(`Nộp bài thành công!\nĐiểm của bạn: ${diem} (${soDung}/${tongSoCau} câu).`);
+            })
+            .catch((error) => {
+                console.error("Lỗi khi gửi dữ liệu:", error);
+                alert("Đã tính điểm nhưng có lỗi mạng khi lưu kết quả. Điểm: " + diem);
+            });
+        }
+
+        function retryQuiz() {
+            // Yêu cầu: Khi dùng nút "Hiện đáp án" là không được làm lại bài
+            if (isAnswersRevealed) {
+                alert("Bạn đã xem đáp án, không thể làm lại bài!");
+                return;
+            }
+
+            if (!confirm("Bạn có chắc chắn muốn làm lại bài từ đầu không? Toàn bộ kết quả hiện tại sẽ bị xóa.")) return;
+
+            // Reset UI và biến trạng thái
+            clearInterval(timerInterval);
+            hasSubmitted = false;
+            isStarted = false;
+            timeLeft = 900;
+            document.getElementById('timeDisplay').innerText = "900";
+            document.getElementById('diemTong').value = "";
+            
+            // Reset form controls
+            document.getElementById('btnStart').disabled = false;
+            document.getElementById('btnSubmit').disabled = true;
+            document.getElementById('btnAnswers').disabled = true;
+            document.getElementById('quizContainer').classList.remove('active');
+
+            // Xóa tất cả lựa chọn
+            const inputs = document.querySelectorAll('#quizContainer input');
+            inputs.forEach(input => {
+                if (input.type === 'radio') input.checked = false;
+                if (input.type === 'text') input.value = '';
+            });
+            
+            alert("Đã reset. Nhấn 'Làm bài' để bắt đầu lại.");
+        }
+
+        function showAnswers() {
+            if (!hasSubmitted) return;
+            
+            isAnswersRevealed = true;
+            document.getElementById('btnRetry').disabled = true; // Khóa chức năng làm lại
+            document.getElementById('btnAnswers').disabled = true;
+            document.getElementById('quizContainer').classList.add('active'); // Hiện lại khung để xem
+
+            // Hiển thị đáp án trực quan
+            questionsData.forEach(q => {
+                const ansText = document.getElementById(`ans_text_${q.id}`);
+                ansText.style.display = 'block';
+
+                // Khóa không cho sửa
+                const inputs = document.querySelectorAll(`input[name="q_${q.id}"]`);
+                inputs.forEach(inp => inp.disabled = true);
+
+                if (q.type === 'mcq' || q.type === 'tf') {
+                    const selected = document.querySelector(`input[name="q_${q.id}"]:checked`);
+                    
+                    // Đánh dấu đáp án đúng
+                    const correctLabel = document.getElementById(`label_${q.id}_${q.answer}`);
+                    if (correctLabel) correctLabel.classList.add('correct-answer');
+
+                    // Nếu chọn sai, gạch ngang đáp án đã chọn
+                    if (selected && selected.value !== q.answer) {
+                        const wrongLabel = document.getElementById(`label_${q.id}_${selected.value}`);
+                        if (wrongLabel) wrongLabel.classList.add('wrong-answer');
+                    }
+                } else if (q.type === 'short') {
+                    const inputEl = document.querySelector(`input[name="q_${q.id}"]`);
+                    const inputVal = inputEl.value.trim().toLowerCase();
+                    const cleanedAns = q.answer.toString().toLowerCase();
+                    
+                    if (inputVal === cleanedAns) {
+                        inputEl.style.backgroundColor = '#d4edda'; // Xanh lá
+                        inputEl.style.color = '#155724';
+                    } else {
+                        inputEl.style.backgroundColor = '#f8d7da'; // Đỏ nhạt
+                        inputEl.style.color = '#721c24';
+                    }
+                }
+            });
+            alert("Đã hiển thị đáp án chi tiết. Tính năng Làm lại bài đã bị khóa.");
+        }
+
+        // Khởi tạo render ban đầu
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html>
